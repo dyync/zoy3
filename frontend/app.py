@@ -1,3 +1,6 @@
+from fastapi import FastAPI, Request, HTTPException
+from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
 from dataclasses import dataclass, fields
 import gradio as gr
 import threading
@@ -2793,6 +2796,38 @@ def create_app():
                         trellis_input_path,
                         [trells_output,trellis_output_path]
                     )
+                       
+                                    
+            with gr.TabItem("Interface", id=5):
+                with gr.Row(visible=True) as row_interface:
+                    with gr.Column(scale=2):
+                        with gr.Accordion(("Interface"), open=True, visible=True) as acc_interface:
+
+
+
+                            with gr.Column(scale=1, visible=True) as vllm_running_engine_argumnts_btn:
+                                vllm_running_engine_arguments_show = gr.Button("LOAD VLLM CREATEEEEEEEEUUUUHHHHHHHH", variant="primary")
+                                vllm_running_engine_arguments_close = gr.Button("CANCEL")
+
+                                    
+
+
+                            
+                            btn_interface = gr.Button("Load Interface",visible=True)
+                            @gr.render(inputs=[selected_model_pipeline_tag, selected_model_id], triggers=[btn_interface.click])
+                            def show_split(text_pipeline, text_model):
+                                if len(text_model) == 0:
+                                    gr.Markdown("Error pipeline_tag or model_id")
+                                else:
+                                    selected_model_id_arr = str(text_model).split('/')
+                                    print(f'selected_model_id_arr {selected_model_id_arr}...')            
+                                    gr.Interface.from_pipeline(pipeline(text_pipeline, model=f'/models/{selected_model_id_arr[0]}/{selected_model_id_arr[1]}'))
+
+
+
+                    with gr.Column(scale=1):
+                        with gr.Row() as vllm_prompt:
+                            interface_btn = gr.Button("Load Gradio Interface")
        
         
         audio_transcribe_btn.click(
@@ -2951,9 +2986,9 @@ def create_app():
                                         
 
                                         
-                                        start_btn = gr.Button("Start", scale=0)
-                                        stop_btn = gr.Button("Stop", scale=0)
-                                        delete_btn = gr.Button("Delete", scale=0, variant="stop")
+                                        start_btn = gr.Button("Start", scale=0, interactive=False)
+                                        stop_btn = gr.Button("Stop", scale=0, interactive=False)
+                                        delete_btn = gr.Button("Delete", scale=0, variant="stop", interactive=False)
 
                                         start_btn.click(
                                             docker_api,
@@ -3059,7 +3094,7 @@ def create_app():
                                             outputs=[container_state]
                                         )
 
-                with gr.Accordion(("vLLM Container"), open=False, visible=True) as acc_vllm:
+                with gr.Accordion(("Pipeline Container"), open=False, visible=True) as acc_vllm:
                     with gr.Tabs() as tabs3:
                         for container in docker_container_list_vllm_running:
                             # Create unique ID for each tab
